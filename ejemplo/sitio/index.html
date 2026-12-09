@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Préstamos · Biblioteca Popular Villa Serrana</title>
+<!-- Aplicación ficticia, solo para el ejemplo del generador de guías. -->
+<style>
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:"Noto Sans",Arial,sans-serif; font-size:14px; color:#222; background:#f3f5f7; }
+  header{ position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:16px; padding:0 24px; height:56px; background:#1f5c7a; color:#fff; }
+  header strong{ font-size:16px; }
+  header .usuario{ margin-left:auto; font-size:13px; opacity:.9; }
+  .contenedor{ display:grid; grid-template-columns:210px 1fr; min-height:calc(100vh - 56px); }
+  nav{ background:#fff; border-right:1px solid #dde3e8; padding:16px 0; }
+  nav a{ display:block; padding:9px 22px; color:#1f5c7a; text-decoration:none; }
+  nav a.activo{ background:#e3eef4; font-weight:700; border-left:4px solid #1f5c7a; padding-left:18px; }
+  main{ padding:24px 32px; }
+  h1{ font-size:22px; margin:0 0 18px; }
+  .tarjeta{ background:#fff; border:1px solid #dde3e8; border-radius:6px; padding:20px 24px; margin-bottom:22px; }
+  .tarjeta h2{ font-size:16px; margin:0 0 14px; }
+  .campos{ display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+  label{ display:block; font-weight:600; font-size:13px; margin-bottom:5px; }
+  input, select{ width:100%; padding:8px 10px; border:1px solid #b9c4cc; border-radius:4px; font:inherit; }
+  .ayuda{ font-size:12px; color:#667; margin-top:4px; }
+  .acciones{ margin-top:18px; display:flex; gap:10px; justify-content:flex-end; }
+  button{ font:inherit; padding:8px 16px; border-radius:4px; border:1px solid #1f5c7a; cursor:pointer; }
+  button.primario{ background:#1f5c7a; color:#fff; font-weight:700; }
+  button.secundario{ background:#fff; color:#1f5c7a; }
+  table{ width:100%; border-collapse:collapse; }
+  th, td{ text-align:left; padding:9px 10px; border-bottom:1px solid #e6eaee; }
+  th{ font-size:12px; text-transform:uppercase; letter-spacing:.4px; color:#556; }
+  .estado{ display:inline-block; padding:2px 9px; border-radius:10px; font-size:12px; font-weight:700; }
+  .vigente{ background:#e2f3e8; color:#1d6b3a; }
+  .vencido{ background:#fbe3e3; color:#9b1c1c; }
+  .aviso-flotante{ position:fixed; right:24px; bottom:24px; background:#1d6b3a; color:#fff; padding:12px 18px; border-radius:6px; box-shadow:0 4px 14px rgba(0,0,0,.2); }
+</style>
+</head>
+<body>
+<header>
+  <strong>Biblioteca Popular Villa Serrana</strong>
+  <span>Sistema de préstamos</span>
+  <span class="usuario">Mariela Godoy · Atención al público</span>
+</header>
+<div class="contenedor">
+  <nav>
+    <a href="#" class="activo" id="menu-prestamos">Préstamos</a>
+    <a href="#">Socios</a>
+    <a href="#">Catálogo</a>
+    <a href="#">Informes</a>
+  </nav>
+  <main>
+    <h1>Préstamos</h1>
+    <section class="tarjeta" id="nuevo">
+      <h2>Nuevo préstamo</h2>
+      <div class="campos">
+        <div>
+          <label for="socio">Socio/a</label>
+          <input id="socio" placeholder="Número o apellido">
+          <div class="ayuda">El carné figura al dorso de la credencial.</div>
+        </div>
+        <div>
+          <label for="libro">Ejemplar</label>
+          <input id="libro" placeholder="Código de barras o título">
+        </div>
+        <div>
+          <label for="plazo">Plazo</label>
+          <select id="plazo">
+            <option value="7">7 días</option>
+            <option value="14" selected>14 días</option>
+            <option value="21">21 días (solo docentes)</option>
+          </select>
+        </div>
+      </div>
+      <div class="acciones">
+        <button class="secundario" type="button">Cancelar</button>
+        <button class="primario" type="button" id="registrar">Registrar préstamo</button>
+      </div>
+    </section>
+    <section class="tarjeta" id="vigentes">
+      <h2>Préstamos en curso</h2>
+      <table>
+        <thead><tr><th>Socio/a</th><th>Ejemplar</th><th>Devolución</th><th>Estado</th><th></th></tr></thead>
+        <tbody id="filas">
+          <tr><td>1184 · Ramírez, Elena</td><td>Cien años de soledad</td><td>02/12/2026</td><td><span class="estado vencido">Vencido</span></td><td><button class="secundario" type="button">Renovar</button></td></tr>
+          <tr><td>0957 · Ortiz, Damián</td><td>Manual de huerta agroecológica</td><td>15/12/2026</td><td><span class="estado vigente">Vigente</span></td><td><button class="secundario" type="button">Renovar</button></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+<script>
+  // Simula el registro: agrega la fila y muestra un aviso emergente.
+  document.getElementById('registrar').addEventListener('click', () => {
+    const socio = document.getElementById('socio').value;
+    const libro = document.getElementById('libro').value;
+    const dias = Number(document.getElementById('plazo').value);
+    const fecha = new Date(2026, 11, 9 + dias).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const fila = document.createElement('tr');
+    fila.className = 'nueva';
+    fila.innerHTML = `<td>${socio}</td><td>${libro}</td><td>${fecha}</td><td><span class="estado vigente">Vigente</span></td><td><button class="secundario" type="button">Renovar</button></td>`;
+    document.getElementById('filas').prepend(fila);
+    const aviso = document.createElement('div');
+    aviso.className = 'aviso-flotante';
+    aviso.textContent = 'Préstamo registrado.';
+    document.body.append(aviso);
+  });
+</script>
+</body>
+</html>

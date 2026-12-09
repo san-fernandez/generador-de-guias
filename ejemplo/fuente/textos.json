@@ -1,0 +1,11 @@
+{
+  "biblioteca": {
+    "es": {
+      "titulo": "SISTEMA DE PRÉSTAMOS: GUÍA DE USO",
+      "subtitulo": "Atención al público · versión {{version}}",
+      "estado": "Ejemplo del generador de guías",
+      "pie": "Sistema de {{sistema}} {{version}} · Guía de uso",
+      "creditos": "Guía de ejemplo. La biblioteca, las personas y los datos que aparecen son ficticios."
+    }
+  }
+}

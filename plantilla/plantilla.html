@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="{{idioma}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{titulo}}</title>
+<style>
+  :root{
+    /* Colores de la marca: vienen de "marca" en guia.json. */
+    {{marca}}
+    --gris:#4d4d4d;
+    --texto:#1f1f1f;
+    --borde:#d8d2dc;
+    --fondo:#ffffff;
+  }
+  @page{ size:A4; margin:15mm 15mm 17mm 15mm; }
+  @page :first{ margin:0 0 17mm 0; }
+  *{ box-sizing:border-box; }
+  html,body{ background:var(--fondo); color:var(--texto); }
+  body{ font-family:"Noto Sans","Segoe UI",Arial,sans-serif; font-size:10pt; line-height:1.5; margin:0; }
+  main{ max-width:180mm; margin:0 auto; }
+  @media screen{ main{ padding:0 16px 48px; } }
+
+  /* ---------- Portada ---------- */
+  /* Sin logos, la banda de la portada es más baja. */
+  .portada-banda:not(:has(.portada-logos)){ height:18mm; }
+  .portada-banda{ position:relative; height:42mm; background:linear-gradient(var(--marca-media),var(--marca-media)) top/100% 30mm no-repeat, linear-gradient(#e2e2e2,#e2e2e2) 0 30mm/100% 4mm no-repeat; }
+  .portada-logos{ position:absolute; left:50%; top:0; transform:translateX(-50%); width:172mm; height:42mm; background:#fff; display:flex; align-items:center; justify-content:space-around; gap:6mm; padding:0 8mm; }
+  .portada-logos img{ max-height:15mm; max-width:60mm; object-fit:contain; }
+  .portada{ max-width:170mm; margin:0 auto; padding:0 0 0; }
+  .titulo{ text-align:center; margin:9mm 0 2mm; font-size:17pt; font-weight:800; letter-spacing:.2px; }
+  .subtitulo{ text-align:center; font-size:12.5pt; font-weight:700; margin:0 0 3mm; }
+  .estado-doc{ text-align:center; margin:0 0 5mm; }
+  .estado-doc span{ display:inline-block; border:1.5px solid var(--marca); color:var(--marca-oscuro); font-size:8.5pt; font-weight:700; letter-spacing:.6px; text-transform:uppercase; padding:1mm 3mm; border-radius:2px; }
+
+  /* ---------- Tipografía general ---------- */
+  p{ margin:0 0 2.4mm; text-align:justify; hyphens:auto; }
+  a{ color:var(--marca-oscuro); }
+  .v{ color:var(--marca); }               /* términos de la interfaz */
+  .ui{ color:var(--marca); font-weight:600; }
+  code, .mono{ font-family:"Noto Sans Mono","DejaVu Sans Mono",monospace; font-size:9pt; background:#f4f4f6; padding:0 1.2mm; border-radius:2px; }
+  h2.paso{ break-after:avoid; font-size:14pt; font-weight:800; margin:9mm 0 3.5mm; padding-bottom:1.6mm; border-bottom:2px solid var(--marca-suave); display:flex; align-items:center; gap:3mm; }
+  h2.paso.primero{ break-before:page; margin-top:0; }
+  h2.paso .num{ white-space:nowrap; }
+  h2.paso .cuadro{ flex:none; width:4mm; height:4mm; background:var(--marca-media); display:inline-block; }
+  h2.anexo{ break-after:avoid; font-size:14pt; font-weight:800; margin:9mm 0 3.5mm; padding-bottom:1.6mm; border-bottom:2px solid var(--marca-suave); }
+  h3{ font-size:11pt; font-weight:800; margin:5mm 0 2mm; break-after:avoid; }
+  h3 .v{ font-weight:800; }
+  ul,ol{ margin:0 0 2.6mm; padding-left:6mm; }
+  li{ margin-bottom:.8mm; }
+
+  /* Índice de pasos de la portada */
+  .indice{ display:grid; grid-template-columns:8mm 1fr; margin:4mm 0 5mm 6mm; }
+  .indice .barra{ background:var(--marca-suave); }
+  .indice ol{ list-style:none; padding:3mm 0 3mm 8mm; margin:0; }
+  .indice li{ font-weight:700; margin:0 0 1.6mm; }
+  .indice li span.n{ margin-right:1mm; }
+  .indice li .sq{ display:inline-block; width:2.6mm; height:2.6mm; background:var(--marca-media); margin:0 2mm 0.4mm; }
+  .indice li ul{ list-style:none; padding:.6mm 0 0 36mm; font-size:8.6pt; line-height:1.4; }
+  .indice li ul li{ margin:0; font-weight:600; }
+
+  /* Figuras */
+  body{ counter-reset:fig; }
+  figure{ margin:3mm 0 4mm; break-inside:avoid; counter-increment:fig; }
+  figure img{ display:block; max-width:100%; max-height:118mm; width:auto; height:auto; margin:0 auto; border:1px solid var(--borde); border-radius:2px; box-shadow:0 .4mm 1.2mm rgba(0,0,0,.12); }
+  figure.chica img{ max-width:60%; }
+  figure.g img{ max-width:88%; }
+  figure.media img{ max-width:72%; }
+  figure.mini img{ max-width:38%; }
+  figcaption{ font-size:8pt; color:#5b5b5b; text-align:center; margin-top:1.4mm; }
+  figcaption::before{ content:"{{figura}} " counter(fig) ". "; font-weight:700; color:var(--marca-oscuro); }
+
+  /* Recuadros */
+  .nota{ background:var(--marca-suave); padding:3mm 5mm; margin:3mm 0 4mm; break-inside:avoid; border-radius:2px; }
+  .nota p:last-child{ margin-bottom:0; }
+  .nota strong.t{ display:block; color:var(--marca-oscuro); margin-bottom:1mm; }
+  .aviso{ border-left:4px solid var(--marca); background:#fafafb; padding:2.5mm 5mm; margin:3mm 0 4mm; break-inside:avoid; }
+  .aviso p:last-child{ margin-bottom:0; }
+
+  /* Lado a lado: texto + figura */
+  .lado{ display:grid; grid-template-columns:1fr 1fr; gap:5mm; align-items:start; margin:3mm 0 4mm; break-inside:avoid; }
+  .form-y-tabla{ display:grid; grid-template-columns:78mm minmax(0,1fr); gap:5mm; align-items:start; margin:3mm 0 4mm; }
+  .form-y-tabla figure{ margin:0; }
+  .form-y-tabla table{ margin:0; }
+  .lado figure{ margin:0; }
+  .lado figure img{ max-height:70mm; width:auto; }
+  .dos{ display:grid; grid-template-columns:1fr 1fr; gap:5mm; align-items:start; margin:3mm 0 4mm; break-inside:avoid; }
+  .dos figure{ margin:0; }
+  .dos figure img{ max-height:80mm; }
+
+  /* Tablas */
+  table{ width:100%; border-collapse:collapse; margin:2.5mm 0 4mm; font-size:8.8pt; line-height:1.4; break-inside:auto; }
+  th,td{ text-align:left; vertical-align:top; padding:1.4mm 2.2mm; border-bottom:1px solid var(--borde); }
+  thead th{ background:var(--marca-suave); font-weight:700; }
+  tr{ break-inside:avoid; }
+  td.campo{ font-weight:700; }
+  td code{ white-space:nowrap; }
+  .badge{ display:inline-block; font-size:8pt; font-weight:700; padding:.3mm 2.2mm; border-radius:10px; border:1px solid #c9c9c9; white-space:nowrap; background:#fff; }
+  .badge.ok{ background:#00b24e; border-color:#00b24e; color:#fff; }
+  .badge.err{ background:#d00a6c; border-color:#d00a6c; color:#fff; }
+
+  pre{ font-family:"Noto Sans Mono","DejaVu Sans Mono",monospace; font-size:8pt; line-height:1.45; background:#f7f7f8; border:1px solid var(--borde); border-left:3px solid var(--marca-media); padding:2.4mm 4mm; white-space:pre-wrap; word-break:break-all; margin:2.5mm 0 4mm; break-inside:avoid; }
+  pre mark{ background:#e6d4ec; color:inherit; padding:0 .5mm; }
+
+  /* Pie de créditos */
+  .creditos{ break-inside:avoid; margin-top:10mm; padding-top:3mm; border-top:1px solid #999; font-size:8.5pt; }
+  .creditos p{ text-align:left; }
+  .licencia{ display:flex; align-items:center; gap:3mm; font-size:7.5pt; margin-top:4mm; }
+  .licencia img{ height:8mm; }
+  .pendiente{ background:#fff3c4; padding:0 1mm; }
+  @media print{ .solo-pantalla{ display:none; } }
+  
+  /* ---------- Partes de la guía ---------- */
+  h1.parte{ break-before:page; margin:0 0 8mm; padding:7mm 0 5mm; border-bottom:3px solid var(--marca); font-size:19pt; font-weight:800; color:var(--marca-oscuro); letter-spacing:.3px; }
+  h1.parte + h2.paso{ margin-top:0; }
+  .indice{ font-size:9pt; line-height:1.3; margin-top:3mm; margin-bottom:0; }
+  .indice li{ margin-bottom:.7mm !important; }
+  .indice ol{ padding-top:1.5mm !important; padding-bottom:1.5mm !important; }
+  .indice li span.n{ display:inline-block; min-width:14mm; }
+  .indice li ul{ padding-left:22mm; font-size:8.2pt; }
+  .indice li.parte{ margin:1.6mm 0 .9mm !important; color:var(--marca-oscuro); text-transform:uppercase; font-size:8.4pt; letter-spacing:.6px; }
+  .indice li a{ color:inherit; text-decoration:none; }
+  h4{ font-size:10pt; font-weight:800; margin:4mm 0 1.5mm; break-after:avoid; }
+  /* Listas de verificación: la casilla reemplaza a la viñeta. */
+  li:has(> input[type=checkbox]){ list-style:none; margin-left:-5mm; }
+  li > input[type=checkbox]{ margin:0 2mm 0 0; vertical-align:-0.3mm; }
+</style>
+</head>
+<body>
+<div class="portada-banda">
+  {{logos}}
+</div>
+<main>
+<section class="portada">
+  <h1 class="titulo">{{titulo}}</h1>
+  <p class="subtitulo" style="text-align:center">{{subtitulo}}</p>
+  {{estado}}
+  {{portada}}
+  <div class="indice">
+    <div class="barra"></div>
+    <ol>
+{{indice}}
+    </ol>
+  </div>
+</section>
+{{cuerpo}}
+<div class="creditos">
+{{creditos}}
+  {{licencia}}
+</div>
+</main>
+</body>
+</html>

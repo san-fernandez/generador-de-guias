@@ -1,0 +1,17 @@
+{
+  "nombre": "guia-biblioteca",
+  "idiomas": { "es": "es" },
+  "marca": { "color": "#1f5c7a", "oscuro": "#163f54", "suave": "#e3eef4", "medio": "#9fc3d4" },
+  "logos": [{ "archivo": "img/logos/biblioteca.png", "alt": "Biblioteca Popular Villa Serrana", "alto": "18mm", "ancho": "80mm" }],
+  "capturas": {
+    "ancho": 1280,
+    "ocultar": [".aviso-flotante"],
+    "barraFija": "header"
+  },
+  "guias": {
+    "biblioteca": {
+      "carpeta": "biblioteca",
+      "variables": { "sistema": "Préstamos", "version": "3.2" }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "_comentario": "Textos por defecto. Un proyecto los pisa en fuente/textos.json: \"comun\" por idioma y, por guía, titulo, subtitulo, estado, pie y creditos. Admiten {{variables}} de la guía.",
+  "comun": {
+    "es": {
+      "paso": "PASO",
+      "anexo": "Anexo",
+      "figura": "Figura",
+      "titulo": "GUÍA DE USO",
+      "subtitulo": "",
+      "estado": "",
+      "pie": "",
+      "creditos": "",
+      "licencia": "Esta obra está bajo una Licencia Creative Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional."
+    },
+    "en": {
+      "paso": "STEP",
+      "anexo": "Appendix",
+      "figura": "Figure",
+      "titulo": "USER GUIDE",
+      "subtitulo": "",
+      "estado": "",
+      "pie": "",
+      "creditos": "",
+      "licencia": "This work is licensed under a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License."
+    },
+    "pt": {
+      "paso": "PASSO",
+      "anexo": "Anexo",
+      "figura": "Figura",
+      "titulo": "GUIA DE USO",
+      "subtitulo": "",
+      "estado": "",
+      "pie": "",
+      "creditos": "",
+      "licencia": "Esta obra está licenciada com uma Licença Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0 Internacional."
+    }
+  }
+}

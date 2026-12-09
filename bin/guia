@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# Generador de guías de uso con capturas: Markdown → HTML + PDF, capturas con Cypress y llamadas numeradas.
+#
+# Se corre desde la carpeta de un proyecto de guías (la que tiene guia.json), o con -C <carpeta>.
+#
+#   guia nuevo <carpeta>                      crea un proyecto nuevo a partir del ejemplo
+#   guia construir <guía> <idioma> [--estricto]   arma el HTML y el PDF
+#   guia capturas <guía> <idioma> [etapas]    corre capturas/<guía>.cy.js con Cypress y anota las capturas
+#   guia anotar <guía> <idioma>               solo anota (recorta y numera) las capturas ya sacadas
+#   guia generar <guía> <idioma>              todo: ganchos, capturas, anotación y construcción estricta
+#   guia etiquetas <guía> <idioma>            junta las etiquetas de la interfaz (ver lib/etiquetas.js)
+#   guia pagina-pdf <pdf> <png> [1,3]         arma una imagen con páginas de un PDF, lado a lado
+#
+# Ganchos opcionales del proyecto (reciben <guía> <idioma>; ver README):
+#   ganchos/antes.sh              antes de las capturas: respaldar y preparar el entorno, sembrar datos
+#   ganchos/despues-capturas.sh   después de anotar: imágenes extra para salida/<carpeta>-<idioma>/img
+#   ganchos/al-final.sh           siempre al terminar, aunque algo falle: restaurar el entorno
+set -euo pipefail
+
+GENERADOR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+if [[ "${1:-}" == "-C" ]]; then
+  cd "$2"
+  shift 2
+fi
+PROYECTO="$(pwd)"
+comando="${1:-ayuda}"
+shift || true
+
+ayuda() { sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; }
+error() { echo "Error: $*" >&2; exit 1; }
+
+# Lee un dato de guia.json (con los valores por defecto del generador).
+dato() {
+  node -e "
+    const { leerProyecto } = require('$GENERADOR/lib/config');
+    const c = leerProyecto(process.cwd());
+    const g = c.guias[process.argv[1]];
+    if (!g) { console.error('No hay una guía \"' + process.argv[1] + '\" en guia.json.'); process.exit(1); }
+    const v = { carpeta: g.carpeta, color: c.marca.color }[process.argv[2]];
+    console.log(v);
+  " "$1" "$2"
+}
+
+dependencias() {
+  [[ -d "$GENERADOR/node_modules" ]] || (cd "$GENERADOR" && npm install --no-fund --no-audit)
+}
+
+anotar() {
+  local guia="$1" idioma="$2" carpeta color
+  carpeta="$(dato "$guia" carpeta)"
+  color="$(dato "$guia" color)"
+  local img="$PROYECTO/salida/$carpeta-$idioma/img"
+  if [[ -d "$PROYECTO/.trabajo/$carpeta-$idioma/crudas" ]]; then
+    python3 "$GENERADOR/lib/anotar.py" "$PROYECTO/.trabajo/$carpeta-$idioma/crudas" "$img" "$color"
+  fi
+  # Capturas hechas a mano (de otros programas): PNG + JSON con el mismo formato, en fuente/fijas.
+  if [[ -d "$PROYECTO/fuente/fijas" ]]; then
+    python3 "$GENERADOR/lib/anotar.py" "$PROYECTO/fuente/fijas" "$img" "$color"
+  fi
+}
+
+capturas() {
+  local guia="$1" idioma="$2" etapas="${3:-}" carpeta
+  carpeta="$(dato "$guia" carpeta)"
+  [[ -f "$PROYECTO/capturas/$guia.cy.js" ]] || error "falta el spec capturas/$guia.cy.js"
+  dependencias
+  GUIA_PROYECTO="$PROYECTO" GUIA_ID="$guia" GUIA_IDIOMA="$idioma" \
+  GUIA_CRUDAS="$PROYECTO/.trabajo/$carpeta-$idioma/crudas" CYPRESS_etapas="$etapas" \
+    "$GENERADOR/node_modules/.bin/cypress" run --project "$PROYECTO" \
+      --config-file "$GENERADOR/capturas/cypress.config.js" --browser "${GUIA_NAVEGADOR:-chrome}"
+  anotar "$guia" "$idioma"
+}
+
+gancho() {
+  local nombre="$1"
+  shift
+  if [[ -x "$PROYECTO/ganchos/$nombre.sh" ]]; then
+    echo "== Gancho $nombre"
+    "$PROYECTO/ganchos/$nombre.sh" "$@"
+  fi
+}
+
+case "$comando" in
+  nuevo)
+    [[ $# -ge 1 ]] || error "uso: guia nuevo <carpeta>"
+    [[ ! -e "$1" ]] || error "$1 ya existe"
+    cp -r "$GENERADOR/ejemplo" "$1"
+    rm -rf "$1/salida" "$1/.trabajo"
+    echo "Proyecto creado en $1. Editá guia.json, fuente/textos.json y fuente/<guía>/<idioma>/guia.md."
+    ;;
+  construir)
+    [[ $# -ge 2 ]] || error "uso: guia construir <guía> <idioma> [--estricto]"
+    dependencias
+    node "$GENERADOR/lib/construir.js" "$@"
+    ;;
+  capturas)
+    [[ $# -ge 2 ]] || error "uso: guia capturas <guía> <idioma> [etapas]"
+    capturas "$@"
+    ;;
+  anotar)
+    [[ $# -ge 2 ]] || error "uso: guia anotar <guía> <idioma>"
+    anotar "$1" "$2"
+    ;;
+  generar)
+    [[ $# -ge 2 ]] || error "uso: guia generar <guía> <idioma>"
+    trap 'gancho al-final "$1" "$2"' EXIT
+    gancho antes "$1" "$2"
+    echo "== Capturas"
+    capturas "$1" "$2"
+    gancho despues-capturas "$1" "$2"
+    echo "== HTML y PDF"
+    dependencias
+    node "$GENERADOR/lib/construir.js" "$1" "$2" --estricto
+    ;;
+  etiquetas)
+    [[ $# -ge 2 ]] || error "uso: guia etiquetas <guía> <idioma>"
+    node "$GENERADOR/lib/etiquetas.js" "$1" "$2"
+    ;;
+  pagina-pdf)
+    [[ $# -ge 2 ]] || error "uso: guia pagina-pdf <pdf> <png> [páginas]"
+    python3 "$GENERADOR/lib/pagina_pdf.py" "$@"
+    ;;
+  ayuda|-h|--help)
+    ayuda
+    ;;
+  *)
+    ayuda
+    exit 1
+    ;;
+esac
